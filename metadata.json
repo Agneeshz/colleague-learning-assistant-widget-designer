@@ -1,0 +1,6 @@
+{
+  "name": "Colleague Learning Assistant Widget Designer",
+  "description": "Interactive playground, simulator, and exporter for the NatWest M365 Copilot learning widget.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
