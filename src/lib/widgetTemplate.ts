@@ -1,8 +1,59 @@
 import { WidgetData } from "../types";
 
-export function getWidgetHtml(data: WidgetData): string {
+export function getWidgetHtml(data: WidgetData, layout: string = "classic", theme: string = "royal", font: string = "segoe"): string {
   // We serialize the initial mock data to inject it into the script in case window.openai is missing in testing.
   const serializedFallbackData = JSON.stringify(data);
+
+  let fontImport = "";
+  let fontFamily = "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif";
+  let fontHeading = "var(--font-family)";
+
+  switch (font) {
+    case "segoe":
+      fontFamily = "'Segoe UI', -apple-system, BlinkMacSystemFont, 'Aptos', 'Segoe UI Web (West European)', Roboto, sans-serif";
+      fontHeading = fontFamily;
+      break;
+    case "aptos":
+      fontFamily = "'Aptos', 'Segoe UI', -apple-system, sans-serif";
+      fontHeading = fontFamily;
+      break;
+    case "sf-pro":
+      fontFamily = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif";
+      fontHeading = fontFamily;
+      break;
+    case "georgia":
+      fontFamily = "Georgia, 'Times New Roman', Times, serif";
+      fontHeading = fontFamily;
+      break;
+    case "trebuchet":
+      fontFamily = "'Trebuchet MS', 'Lucida Sans Unicode', Arial, sans-serif";
+      fontHeading = fontFamily;
+      break;
+    case "consolas":
+      fontFamily = "Consolas, 'Courier New', Courier, monospace";
+      fontHeading = fontFamily;
+      break;
+    case "inter":
+      fontImport = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');";
+      fontFamily = "'Inter', 'Segoe UI', sans-serif";
+      fontHeading = fontFamily;
+      break;
+    case "outfit":
+      fontImport = "@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');";
+      fontFamily = "'Outfit', 'Segoe UI', sans-serif";
+      fontHeading = fontFamily;
+      break;
+    case "editorial":
+      fontImport = "@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap');";
+      fontFamily = "'Inter', 'Segoe UI', sans-serif";
+      fontHeading = "'Lora', Georgia, serif";
+      break;
+    case "executive-playfair":
+      fontImport = "@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@400;500;600;700&display=swap');";
+      fontFamily = "'Inter', 'Segoe UI', sans-serif";
+      fontHeading = "'Playfair Display', Georgia, serif";
+      break;
+  }
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -11,11 +62,14 @@ export function getWidgetHtml(data: WidgetData): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${data.title || 'Learning Recommendations'}</title>
   <style>
+    ${fontImport}
+
     /* ==========================================================================
        NatWest Colleague Learning Assistant - Widget Stylesheet (M365 Compliant)
-       ========================================================================== */
+       ========================================================================= */
     :root {
-      /* Brand Color Palette */
+      /* Dynamic Theme Variables */
+      ${theme === 'royal' ? `
       --nw-regal-purple: #3C1053;
       --nw-champion-purple: #5A287D;
       --nw-bright-purple: #5E10B1;
@@ -26,10 +80,57 @@ export function getWidgetHtml(data: WidgetData): string {
       --nw-light-grey: #CCCFD0;
       --nw-ground-grey: #F2F2F8;
       --nw-white: #FFFFFF;
+      --nw-card-title: #3C1053;
+      ` : ''}
+
+      ${theme === 'cyber-teal' ? `
+      --nw-regal-purple: #0B111E;
+      --nw-champion-purple: #1E293B;
+      --nw-bright-purple: #0EA5E9;
+      --nw-secondary-purple: #0D9488;
+      --nw-black: #020617;
+      --nw-heading-grey: #0F172A;
+      --nw-body-grey: #475569;
+      --nw-light-grey: #E2E8F0;
+      --nw-ground-grey: #F8FAFC;
+      --nw-white: #FFFFFF;
+      --nw-card-title: #0F172A;
+      --header-dot-color: #00FFCC;
+      ` : ''}
+
+      ${theme === 'dark-slate' ? `
+      --nw-regal-purple: #1E1B4B;
+      --nw-champion-purple: #312E81;
+      --nw-bright-purple: #818CF8;
+      --nw-secondary-purple: #A5B4FC;
+      --nw-black: #020617;
+      --nw-heading-grey: #F8FAFC;
+      --nw-body-grey: #94A3B8;
+      --nw-light-grey: #334155;
+      --nw-ground-grey: #0B0F19;
+      --nw-white: #1E293B;
+      --nw-card-title: #F1F5F9;
+      --header-dot-color: #818CF8;
+      ` : ''}
+
+      ${theme === 'warm-amber' ? `
+      --nw-regal-purple: #2E0854;
+      --nw-champion-purple: #4A154B;
+      --nw-bright-purple: #D97706;
+      --nw-secondary-purple: #B45309;
+      --nw-black: #1C1917;
+      --nw-heading-grey: #1C1917;
+      --nw-body-grey: #57534E;
+      --nw-light-grey: #E7E5E4;
+      --nw-ground-grey: #F5F5F4;
+      --nw-white: #FFFFFF;
+      --nw-card-title: #2E0854;
+      --header-dot-color: #F59E0B;
+      ` : ''}
       
-      /* Semantic and UI variables */
       --bg-app: var(--nw-ground-grey);
-      --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      --font-family: ${fontFamily};
+      --font-heading: ${fontHeading};
       --transition-speed: 0.2s;
     }
 
@@ -112,6 +213,7 @@ export function getWidgetHtml(data: WidgetData): string {
     }
 
     .header-title {
+      font-family: var(--font-heading);
       font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.3px;
@@ -240,9 +342,10 @@ export function getWidgetHtml(data: WidgetData): string {
 
     /* Title & Description */
     .card-title {
+      font-family: var(--font-heading);
       font-size: 15px;
       font-weight: 700;
-      color: var(--nw-regal-purple);
+      color: var(--nw-card-title, var(--nw-regal-purple));
       margin-bottom: 6px;
       line-height: 1.35;
       letter-spacing: -0.1px;
@@ -449,6 +552,7 @@ export function getWidgetHtml(data: WidgetData): string {
     }
 
     .empty-title {
+      font-family: var(--font-heading);
       font-size: 16px;
       font-weight: 700;
       color: var(--nw-regal-purple);
@@ -459,6 +563,203 @@ export function getWidgetHtml(data: WidgetData): string {
       font-size: 12px;
       color: var(--nw-body-grey);
     }
+
+    /* ==========================================================================
+       Layout Specific Overrides
+       ========================================================================== */
+    ${layout === 'compact' ? `
+    body {
+      padding: 6px;
+    }
+    .widget-header {
+      padding: 12px 16px;
+      margin-bottom: 8px;
+    }
+    .header-title {
+      font-size: 16px;
+    }
+    .header-subtitle {
+      font-size: 11px;
+    }
+    .widget-meta {
+      margin-bottom: 6px;
+      padding: 2px 4px;
+    }
+    .learning-card {
+      padding: 10px 14px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .card-description {
+      font-size: 11.5px;
+      margin-bottom: 10px;
+    }
+    .card-actions {
+      padding-top: 8px;
+      gap: 6px;
+    }
+    .btn {
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+    ` : ''}
+
+    ${layout === 'grid' ? `
+    @media (min-width: 480px) {
+      .cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .learning-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        margin-bottom: 0;
+      }
+      .card-description {
+        flex-grow: 1;
+      }
+    }
+    ` : ''}
+
+    ${layout === 'accent-left' ? `
+    .learning-card {
+      border: none;
+      border-left: 4px solid var(--nw-champion-purple);
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .learning-card.card-cat-course { border-left-color: var(--nw-secondary-purple); }
+    .learning-card.card-cat-channel { border-left-color: var(--nw-champion-purple); }
+    .learning-card.card-cat-linked-content,
+    .learning-card.card-cat-link,
+    .learning-card.card-cat-linked { border-left-color: var(--nw-regal-purple); }
+    .learning-card.card-cat-video { border-left-color: #DC3545; }
+    .learning-card.card-cat-article { border-left-color: #28A745; }
+    ` : ''}
+
+    /* ==========================================================================
+       Theme Specific Overrides
+       ========================================================================== */
+    ${theme === 'cyber-teal' ? `
+    .widget-header {
+      background: linear-gradient(135deg, #0B111E 0%, #1E293B 100%);
+      border-bottom: 2px solid var(--nw-bright-purple);
+    }
+    .header-category-dot {
+      background-color: var(--nw-bright-purple);
+      box-shadow: 0 0 8px var(--nw-bright-purple);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      border-color: var(--nw-bright-purple);
+      color: #00F5D4;
+    }
+    .btn-primary:hover {
+      background: var(--nw-bright-purple);
+      color: #0F172A;
+    }
+    ` : ''}
+
+    ${theme === 'dark-slate' ? `
+    body {
+      color: #94A3B8;
+    }
+    .widget-header {
+      background: linear-gradient(135deg, #111827 0%, #1E293B 100%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .header-category-dot {
+      background-color: #818CF8;
+      box-shadow: 0 0 8px #818CF8;
+    }
+    .results-count {
+      color: #E2E8F0;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    .badge-default {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #CBD5E1;
+    }
+    .badge-linked {
+      background-color: rgba(165, 180, 252, 0.12);
+      color: #A5B4FC;
+    }
+    .badge-course {
+      background-color: rgba(168, 85, 247, 0.15);
+      color: #D8B4FE;
+    }
+    .badge-channel {
+      background-color: rgba(99, 102, 241, 0.15);
+      color: #C7D2FE;
+    }
+    .learning-card {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .btn-secondary {
+      background-color: #1E293B;
+      color: #94A3B8;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: #A5B4FC;
+      color: #F8FAFC;
+    }
+    .pathway-container {
+      background-color: #0F172A;
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+    .timeline-step::before {
+      background-color: var(--nw-bright-purple);
+      border-color: var(--nw-white);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+    .timeline-step-duration {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #CBD5E1;
+    }
+    .timeline::before {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .empty-state {
+      background: #1E293B;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .empty-title {
+      color: #F8FAFC;
+    }
+    ` : ''}
+
+    ${theme === 'warm-amber' ? `
+    .widget-header {
+      background: linear-gradient(135deg, #2E0854 0%, #4A154B 100%);
+    }
+    .header-category-dot {
+      background-color: #F59E0B;
+      box-shadow: 0 0 8px #F59E0B;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2E0854 0%, #4A154B 100%);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: #D97706;
+    }
+    .btn-secondary {
+      color: #2E0854;
+      border-color: rgba(46, 8, 84, 0.2);
+    }
+    .btn-secondary:hover {
+      background-color: rgba(46, 8, 84, 0.04);
+      border-color: #2E0854;
+    }
+    ` : ''}
   </style>
 </head>
 <body>
@@ -674,9 +975,10 @@ export function getWidgetHtml(data: WidgetData): string {
         const id = item.id || 'idx-' + index;
         const badgeHtml = getCategoryBadge(item.category);
         const steps = item.pathwaySteps || getDefaultPathwaySteps(item.title);
+        const catClass = 'card-cat-' + (item.category || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         
         cardsHtml += \`
-          <div class="learning-card" id="card-\${id}">
+          <div class="learning-card \${catClass}" id="card-\${id}">
             <div class="card-top">
               <div class="card-badges">
                 \${badgeHtml}

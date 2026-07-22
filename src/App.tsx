@@ -33,6 +33,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<"designer" | "exporter" | "constraints">("designer");
   const [selectedPreset, setSelectedPreset] = useState<keyof typeof PRESETS>("azure");
   const [widgetData, setWidgetData] = useState<WidgetData>(PRESETS.azure);
+  const [selectedLayout, setSelectedLayout] = useState<"classic" | "compact" | "grid" | "accent-left">("classic");
+  const [selectedTheme, setSelectedTheme] = useState<"royal" | "cyber-teal" | "dark-slate" | "warm-amber">("royal");
+  const [selectedFont, setSelectedFont] = useState<"segoe" | "aptos" | "sf-pro" | "georgia" | "trebuchet" | "consolas" | "inter" | "outfit" | "editorial" | "executive-playfair">("segoe");
   const [jsonText, setJsonText] = useState<string>(JSON.stringify(PRESETS.azure, null, 2));
   const [jsonError, setJsonError] = useState<string | null>(null);
   
@@ -142,7 +145,7 @@ export default function App() {
 
   // Copy code to clipboard helper
   const handleCopyCode = () => {
-    const fullHtml = getWidgetHtml(widgetData);
+    const fullHtml = getWidgetHtml(widgetData, selectedLayout, selectedTheme, selectedFont);
     navigator.clipboard.writeText(fullHtml);
     setCopiedCode(true);
     addConsoleLog("EXPORTER", "Copied self-contained HTML widget code to clipboard.");
@@ -151,7 +154,7 @@ export default function App() {
 
   // Download widget as an HTML file
   const handleDownloadFile = () => {
-    const fullHtml = getWidgetHtml(widgetData);
+    const fullHtml = getWidgetHtml(widgetData, selectedLayout, selectedTheme, selectedFont);
     const blob = new Blob([fullHtml], { type: "text/html" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -374,6 +377,291 @@ export default function App() {
                       onChange={(e) => handleStateChange({ ...widgetData, subtitle: e.target.value })}
                       className="w-full text-xs p-2 border border-[#CCCFD0] rounded focus:outline-none focus:ring-1 focus:ring-[#5A287D] focus:border-[#5A287D] bg-white font-medium"
                     />
+                  </div>
+                </div>
+
+                {/* Visual Customizer & Layout Options */}
+                <div className="p-3.5 bg-white rounded-lg border border-[#CCCFD0]/60 space-y-4 shadow-xs">
+                  <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
+                    <Palette className="w-4 h-4 text-[#5A287D]" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#3C1053]">
+                      Interactive Widget Design
+                    </h3>
+                  </div>
+
+                  {/* Themes Selection */}
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wide">
+                      Visual Brand Theme
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedTheme("royal");
+                          addConsoleLog("DESIGNER", "Switched brand theme to Royal Purple");
+                        }}
+                        className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all text-xs ${
+                          selectedTheme === "royal"
+                            ? "border-[#3C1053] bg-purple-50/55 font-semibold text-[#3C1053] shadow-xs"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#3C1053] to-[#8B3FB2] shrink-0" />
+                        <span>Royal Purple</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedTheme("cyber-teal");
+                          addConsoleLog("DESIGNER", "Switched brand theme to Cyber Teal Accent");
+                        }}
+                        className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all text-xs ${
+                          selectedTheme === "cyber-teal"
+                            ? "border-teal-500 bg-teal-50/30 font-semibold text-teal-950 shadow-xs"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#0B111E] to-[#14B8A6] shrink-0" />
+                        <span>Cyber Teal</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedTheme("dark-slate");
+                          addConsoleLog("DESIGNER", "Switched brand theme to Slate Dark Mode");
+                        }}
+                        className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all text-xs ${
+                          selectedTheme === "dark-slate"
+                            ? "border-indigo-600 bg-indigo-50/30 font-semibold text-indigo-950 shadow-xs"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#1E293B] to-[#0B0F19] shrink-0 border border-slate-700" />
+                        <span>Slate Dark</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedTheme("warm-amber");
+                          addConsoleLog("DESIGNER", "Switched brand theme to Warm Gold & Amber");
+                        }}
+                        className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all text-xs ${
+                          selectedTheme === "warm-amber"
+                            ? "border-amber-600 bg-amber-50/40 font-semibold text-amber-950 shadow-xs"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#2E0854] to-[#F59E0B] shrink-0" />
+                        <span>Warm Amber</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Layout Density Selection */}
+                  <div className="space-y-2 pt-1">
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wide">
+                      Structure & Layout Format
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedLayout("classic");
+                          addConsoleLog("DESIGNER", "Switched structure format to Classic List");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedLayout === "classic"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]">Classic List</span>
+                        <span className="text-[10px] text-gray-400 font-normal leading-normal">Full cards with clean standard spacing</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedLayout("compact");
+                          addConsoleLog("DESIGNER", "Switched structure format to High-Density Compact");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedLayout === "compact"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]">Compact List</span>
+                        <span className="text-[10px] text-gray-400 font-normal leading-normal">Tighter text padding for narrow windows</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedLayout("grid");
+                          addConsoleLog("DESIGNER", "Switched structure format to Responsive Grid");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedLayout === "grid"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]">Double Grid</span>
+                        <span className="text-[10px] text-gray-400 font-normal leading-normal">2-column bento tiling for wider desktop views</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedLayout("accent-left");
+                          addConsoleLog("DESIGNER", "Switched structure format to Minimal left border accent");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedLayout === "accent-left"
+                            ? "border-[#5A287D] bg-[#5A287D]/10 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]">Accent Left</span>
+                        <span className="text-[10px] text-gray-400 font-normal leading-normal">Sleek editorial left vertical colored bar</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Font Style Selection */}
+                  <div className="space-y-2 pt-1 border-t border-gray-100 mt-2">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wide">
+                        Typography & Font Stack
+                      </label>
+                      <span className="text-[9px] text-[#5A287D] font-semibold bg-purple-50 px-1.5 py-0.5 rounded">
+                        M365 Sandboxed Compatible
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedFont("editorial");
+                          addConsoleLog("DESIGNER", "Switched font family to NatWest Premium (Lora Serif + Inter Sans)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 relative overflow-hidden ${
+                          selectedFont === "editorial"
+                            ? "border-[#5A287D] bg-purple-50/45 text-gray-900 font-semibold ring-1 ring-[#5A287D]/30"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="absolute top-0 right-0 bg-[#5A287D] text-white text-[7px] font-bold uppercase px-1.5 py-0.5 rounded-bl">Match screenshot</span>
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "Georgia, serif" }}>NatWest Premium</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Lora serif headings + crisp Inter geometric sans body/UI.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("executive-playfair");
+                          addConsoleLog("DESIGNER", "Switched font family to Executive Board (Playfair Serif + Inter Sans)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "executive-playfair"
+                            ? "border-[#5A287D] bg-purple-50/45 text-gray-900 font-semibold ring-1 ring-[#5A287D]/30"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "Georgia, serif" }}>Executive Board</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Bold Playfair Display headings + Inter body/metadata.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("segoe");
+                          addConsoleLog("DESIGNER", "Switched font family to Segoe UI (Native M365)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "segoe"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "system-ui" }}>Segoe UI</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Windows & Teams standard. Fast, offline native.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("aptos");
+                          addConsoleLog("DESIGNER", "Switched font family to Aptos (New Office Default)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "aptos"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "system-ui" }}>Aptos</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Modern Microsoft default for Outlook/Teams.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("sf-pro");
+                          addConsoleLog("DESIGNER", "Switched font family to SF Pro (Apple Native)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "sf-pro"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "-apple-system" }}>SF Pro Stacks</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">macOS and iOS standard. Clean system sans.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("georgia");
+                          addConsoleLog("DESIGNER", "Switched font family to Georgia (Editorial Serif)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "georgia"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "Georgia" }}>Georgia Serif</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Editorial typography. Elegant, high contrast.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("inter");
+                          addConsoleLog("DESIGNER", "Switched font family to Inter (Google Web Font)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "inter"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "Inter, sans-serif" }}>Inter Sans</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Web-enhanced. Requires external network fetch.</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedFont("outfit");
+                          addConsoleLog("DESIGNER", "Switched font family to Outfit (Google Web Font)");
+                        }}
+                        className={`p-2 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 ${
+                          selectedFont === "outfit"
+                            ? "border-[#5A287D] bg-purple-50/35 text-gray-900 font-semibold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span className="font-bold text-[11px] block text-[#3C1053]" style={{ fontFamily: "Outfit, sans-serif" }}>Outfit Display</span>
+                        <span className="text-[9px] text-gray-400 font-normal leading-normal">Warm curves. Requires external network fetch.</span>
+                      </button>
+                    </div>
+
+                    <p className="text-[9px] text-gray-400 leading-normal mt-1 bg-gray-50 p-1.5 rounded border border-gray-100/70">
+                      ℹ️ <b>M365 Firewall Note:</b> Strict iframe sandboxes inside Teams occasionally block external domain connections (e.g. Google Fonts CDN). Choosing <b>Segoe UI</b> or <b>Aptos</b> guarantees reliable styling and instant local rendering.
+                    </p>
                   </div>
                 </div>
 
@@ -678,7 +966,7 @@ export default function App() {
                     <iframe 
                       ref={iframeRef}
                       title="Widget Preview"
-                      srcDoc={getWidgetHtml(widgetData)}
+                      srcDoc={getWidgetHtml(widgetData, selectedLayout, selectedTheme, selectedFont)}
                       onLoad={handleIframeLoad}
                       className="w-full border-none"
                       style={{ height: "450px" }}
@@ -815,7 +1103,7 @@ export default function App() {
                 <span>learning_results.html</span>
               </div>
               <div className="flex-1 overflow-auto font-mono text-[11px] leading-relaxed text-slate-300 p-2 select-all">
-                <pre>{getWidgetHtml(widgetData)}</pre>
+                <pre>{getWidgetHtml(widgetData, selectedLayout, selectedTheme, selectedFont)}</pre>
               </div>
             </div>
           </div>
